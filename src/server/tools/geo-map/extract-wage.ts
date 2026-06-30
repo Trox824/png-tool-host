@@ -14,6 +14,12 @@ export function parseBodyRates(bodyText: string): ZoneRates {
     const value = Number(m[3].replace(/\./g, ""));
     if (zone && rates[zone] === undefined) rates[zone] = value;
   }
+  // Warn about any missing zones
+  for (const zone of ["I", "II", "III", "IV"] as Zone[]) {
+    if (rates[zone] === undefined) {
+      console.warn(`parseBodyRates: no rate found for Vùng ${zone}`);
+    }
+  }
   return { I: rates.I ?? 0, II: rates.II ?? 0, III: rates.III ?? 0, IV: rates.IV ?? 0 };
 }
 
@@ -31,11 +37,14 @@ export function parseAnnex(annexText: string): Record<string, Partial<Record<Zon
     if (provinceKey && zone && buffer.length) {
       const names = buffer
         .join(" ")
-        .split(/[,;]/)
+        .split(/[,;]|\s+và\s+/)
         .map((n) => n.replace(/\s+/g, " ").trim())
         .filter((n) => n.length > 0 && !/^và$/i.test(n));
-      if (!out[provinceKey]) out[provinceKey] = {};
-      out[provinceKey][zone] = (out[provinceKey][zone] ?? []).concat(names);
+      // Only create zone key if we have names
+      if (names.length > 0) {
+        if (!out[provinceKey]) out[provinceKey] = {};
+        out[provinceKey][zone] = (out[provinceKey][zone] ?? []).concat(names);
+      }
     }
     buffer = [];
   };

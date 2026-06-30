@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import { parseBodyRates, parseAnnex, extractWageZones } from "../extract-wage";
 
 const BODY = `
@@ -29,6 +29,24 @@ describe("parseBodyRates", () => {
       I: 5310000, II: 4730000, III: 4140000, IV: 3700000,
     });
   });
+
+  it("warns when a zone is missing", () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const partialBody = `
+Vùng I
+5.310.000
+Vùng II
+4.730.000
+Vùng III
+4.140.000
+`;
+    const result = parseBodyRates(partialBody);
+    expect(result).toEqual({
+      I: 5310000, II: 4730000, III: 4140000, IV: 0,
+    });
+    expect(warnSpy).toHaveBeenCalledWith("parseBodyRates: no rate found for Vùng IV");
+    warnSpy.mockRestore();
+  });
 });
 
 describe("parseAnnex", () => {
@@ -43,6 +61,16 @@ describe("parseAnnex", () => {
   it("omits zones a province does not list", () => {
     expect(out["ca mau"].I).toBeUndefined();
     expect(out["ca mau"].III).toEqual(["An Xuyên", "Tân Thành"]);
+  });
+
+  it("splits Vietnamese conjunction 'và' correctly", () => {
+    const annexWithAnd = `
+1. Tỉnh Bến Tre
+- Vùng I, gồm các xã An Xuyên, Tân Thành và Hòa Thành
+`;
+    const result = parseAnnex(annexWithAnd);
+    expect(result["ben tre"].I).toEqual(["An Xuyên", "Tân Thành", "Hòa Thành"]);
+    expect(result["ben tre"].I).toHaveLength(3);
   });
 });
 
