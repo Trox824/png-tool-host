@@ -1,3 +1,4 @@
+import { type ReactNode } from "react";
 import { Badge } from "~/components/ui/badge";
 import { cn } from "~/lib/utils";
 
@@ -16,7 +17,7 @@ export function StatusBadge({
   children,
 }: {
   tone?: Tone;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <Badge variant="outline" className={cn("font-medium", toneClass[tone])}>
