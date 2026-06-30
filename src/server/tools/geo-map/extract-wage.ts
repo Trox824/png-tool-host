@@ -37,21 +37,34 @@ function parseCommunes(content: string): string[] {
   // Residual entries ("gồm các xã, phường còn lại") → no explicit commune list
   if (/còn lại/i.test(content)) return [];
 
-  let s = content
-    // Normalise "và [các] UNIT " to plain "và " so it doesn't break splitting
-    .replace(AND_UNIT_RE, " và ")
-    // Strip leading unit words ("các phường ", "các xã ", …)
-    .replace(LEADING_UNIT_RE, "");
+  // I1 fix: split by semicolons first, since the decree uses ";" to separate
+  // sub-lists with their own unit-phrase headers (e.g. "Nhị Chiểu; các xã An Hưng, ...").
+  // For each segment independently strip "và [các] UNIT" and the leading unit phrase,
+  // then re-join with a comma before the normal comma/và split.
+  const segments = content.split(/\s*;\s*/).map(seg =>
+    seg
+      .replace(AND_UNIT_RE, " và ")
+      .replace(LEADING_UNIT_RE, ""),
+  );
 
-  // Strip trailing period and any orphan page-number digit(s) left by PDF extraction
-  // e.g. "Đoàn Kết. 2 " → "Đoàn Kết"
+  // Strip trailing period and any orphan page-number digit(s) left by PDF extraction.
+  let s = segments.join(", ");
   s = s.replace(/\.\s*\d*\s*$/, "").trim();
 
   return s
     .split(/\s*,\s*|\s+và\s+/)
-    .map((n) => n.replace(/\s+/g, " ").trim())
+    .map(n => {
+      // I3 fix: strip leading standalone digit (page-number artifact before a name).
+      // e.g. "1 Bảo Lộc" → "Bảo Lộc". Only strip when the digit is followed by
+      // a non-digit character (so "Tân Phước 1" trailing digits are untouched).
+      n = n.replace(/^\d+\s+(?=\D)/, "");
+      // I3 fix: strip mid-word standalone digit surrounded by spaces and followed by
+      // non-whitespace. e.g. "Nhơn 8 Trạch" → "Nhơn Trạch", "Hợp 4 Tiến" → "Hợp Tiến".
+      n = n.replace(/\s+\d+\s+(?=\S)/g, " ");
+      return n.replace(/\s+/g, " ").trim();
+    })
     .filter(
-      (n) =>
+      n =>
         n.length > 0 &&
         !/^(?:và|các|phường|xã|thị trấn|đặc khu)$/i.test(n),
     );
@@ -73,6 +86,9 @@ function parseCommunes(content: string): string[] {
  *     zone letter in the result array), giving alternating [content, zoneId,
  *     content, zoneId, …] slices.
  *  4. Parse each zone's commune content with parseCommunes().
+ *  5. Post-filter: remove any commune name whose normalized form matches a
+ *     DIFFERENT province key — this eliminates province-name artifacts from
+ *     PDF column-merge (e.g. "Tuyên Quang" ending up in Lâm Đồng zone II).
  */
 export function parseAnnex(annexText: string): Record<string, Partial<Record<Zone, string[]>>> {
   const out: Record<string, Partial<Record<Zone, string[]>>> = {};
@@ -80,13 +96,14 @@ export function parseAnnex(annexText: string): Record<string, Partial<Record<Zon
   // Split into per-province chunks (lookahead preserves the province header in each chunk)
   const chunks = annexText.split(/(?=\d{1,2}\.\s+(?:Thành phố|Tỉnh)\s+)/);
 
-  // Zone header split pattern (capture group → zone letter appears between content parts)
-  const ZONE_SPLIT_RE = /-\s*Vùng\s+(IV|III|II|I)\s*,\s*gồm\s+/;
+  // M1 fix: make leading dash optional so a dashless "Vùng I, gồm" header is not dropped.
+  const ZONE_SPLIT_RE = /-?\s*Vùng\s+(IV|III|II|I)\s*,\s*gồm\s+/;
 
   for (const chunk of chunks) {
-    // Extract province name: from after "N. Thành phố/Tỉnh " up to the first zone header
+    // Extract province name: from after "N. Thành phố/Tỉnh " up to the first zone header.
+    // Also updated lookahead to tolerate dashless zone headers (M1).
     const provMatch = chunk.match(
-      /^\d{1,2}\.\s+(?:Thành phố|Tỉnh)\s+([\s\S]+?)(?=\s*-\s*Vùng\s+(?:IV|III|II|I)\s*,)/,
+      /^\d{1,2}\.\s+(?:Thành phố|Tỉnh)\s+([\s\S]+?)(?=\s*-?\s*Vùng\s+(?:IV|III|II|I)\s*,)/,
     );
     if (!provMatch) continue;
     const provKey = normalizeName(provMatch[1].replace(/\s+/g, " ").trim());
@@ -108,6 +125,28 @@ export function parseAnnex(annexText: string): Record<string, Partial<Record<Zon
       if (names.length > 0) {
         if (!out[provKey]) out[provKey] = {};
         out[provKey][zone] = (out[provKey][zone] ?? []).concat(names);
+      }
+    }
+  }
+
+  // I2 / post-C1 fix: remove commune entries whose normalized name exactly matches a
+  // DIFFERENT province key. This eliminates PDF-artifact province names appearing as
+  // communes (e.g. "Tuyên Quang" appended to Lâm Đồng zone II via column-merge).
+  // Communes whose name matches their OWN province (e.g. a ward named after its province)
+  // are kept by the `cn === provKey` exception.
+  const provinceKeys = new Set(Object.keys(out));
+  for (const [provKey, zones] of Object.entries(out)) {
+    for (const zone of Object.keys(zones) as Zone[]) {
+      const communes = zones[zone];
+      if (!communes) continue;
+      const filtered = communes.filter(c => {
+        const cn = normalizeName(c);
+        return cn === provKey || !provinceKeys.has(cn);
+      });
+      if (filtered.length === 0) {
+        delete zones[zone];
+      } else {
+        zones[zone] = filtered;
       }
     }
   }

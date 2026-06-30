@@ -11,7 +11,7 @@ async function main() {
   if (provinceCount < 30) throw new Error(`Expected ~34 provinces, got ${provinceCount}`);
   const out = resolve(process.cwd(), "data/geo/wage_zones.json");
   await mkdir(dirname(out), { recursive: true });
-  await writeFile(out, JSON.stringify(wz, null, 2), "utf8");
+  await writeFile(out, JSON.stringify(wz, null, 2) + "\n", "utf8");
   console.log(`Wrote ${out}: ${provinceCount} provinces, rates`, wz.rates);
 }
 main().catch((e) => { console.error(e); process.exit(1); });
