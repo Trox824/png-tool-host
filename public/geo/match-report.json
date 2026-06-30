@@ -1,10 +1,10 @@
 {
   "total": 3321,
   "byMethod": {
-    "exact": 1628,
-    "residual": 1693
+    "exact": 1629,
+    "residual": 1692
   },
-  "residual": 1693,
+  "residual": 1692,
   "unmatched": 0,
   "perProvince": [
     {
@@ -91,9 +91,9 @@
       "provinceId": "24",
       "province": "Bắc Ninh",
       "total": 99,
-      "matched": 66,
-      "residual": 33,
-      "rate": 0.6666666666666666
+      "matched": 67,
+      "residual": 32,
+      "rate": 0.6767676767676768
     },
     {
       "provinceId": "25",

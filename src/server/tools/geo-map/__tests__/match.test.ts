@@ -121,9 +121,11 @@ describe("diacritic-collision: Thạnh An vs Thanh An (TP. HCM)", () => {
 });
 
 describe("diacritic-collision: Mỹ Thọ absent from decree → residual, not fuzzy/collision", () => {
-  // "Mỹ Tho" → Zone II (in decree)
-  // "Mỹ Thọ" → NOT in decree; old code hit it via fuzzy / stripped collision
-  // Expected: residual (lowest present zone = III here)
+  // Reality: Đồng Tháp has BOTH a "Mỹ Tho" ward and a "Mỹ Thọ" ward.
+  // Decree lists "Mỹ Tho" = Zone II. The real "Mỹ Tho" ward consumes that
+  // entry; "Mỹ Thọ" is a genuinely different commune (not in the decree) and
+  // must resolve to residual (lowest present zone = III here), NOT inherit
+  // Zone II via a stripped-key collision or fuzzy match.
   const wageDT: WageZones = {
     rates: { I: 5310000, II: 4730000, III: 4140000, IV: 3700000 },
     residualRule: "lowest present",
@@ -139,16 +141,56 @@ describe("diacritic-collision: Mỹ Thọ absent from decree → residual, not f
     provinceId: "87",
     provinceName: "Đồng Tháp",
     wards: [
+      { id: "dt0", name: "Mỹ Tho", type: "Xã", area: 1, population: 1, density: 1, center: [0, 0], polygons: [] },
       { id: "dt1", name: "Mỹ Thọ", type: "Xã", area: 1, population: 1, density: 1, center: [0, 0], polygons: [] },
     ],
   };
 
   const res = matchProvince(fileDT, wageDT);
 
-  it("Mỹ Thọ (absent from decree) resolves to residual Zone III, not Zone II via collision/fuzzy", () => {
+  it("Mỹ Tho (the real commune) keeps Zone II via exact match", () => {
+    const m = res.find((r) => r.communeId === "dt0")!;
+    expect(m.zone).toBe("II");
+    expect(m.matchMethod).toBe("exact");
+  });
+
+  it("Mỹ Thọ (absent from decree, twin already consumed) resolves to residual Zone III", () => {
     const m = res.find((r) => r.communeId === "dt1")!;
     expect(m.zone).toBe("III"); // residual = lowest present in Đồng Tháp
     expect(m.matchMethod).toBe("residual");
+  });
+});
+
+describe("OCR tone-drop tolerance: decree 'Tự Lan' (typo) matches ward 'Tự Lạn'", () => {
+  // The decree text dropped the nặng tone: it lists "Tự Lan" = Zone II, but the
+  // only real ward is "Tự Lạn". Since no ward exactly matches "Tự Lan", the
+  // unconsumed decree entry is available to the stripped fallback, so "Tự Lạn"
+  // correctly inherits Zone II (it would be wrong to drop it to residual).
+  const wageBN: WageZones = {
+    rates: { I: 5310000, II: 4730000, III: 4140000, IV: 3700000 },
+    residualRule: "lowest present",
+    provinces: {
+      "bac ninh": {
+        II: ["Tự Lan"],
+        III: ["Việt Yên"],
+      },
+    },
+  };
+
+  const fileBN: CommuneFile = {
+    provinceId: "27",
+    provinceName: "Bắc Ninh",
+    wards: [
+      { id: "bn1", name: "Tự Lạn", type: "Xã", area: 1, population: 1, density: 1, center: [0, 0], polygons: [] },
+    ],
+  };
+
+  const res = matchProvince(fileBN, wageBN);
+
+  it("Tự Lạn inherits Zone II from the unconsumed decree entry 'Tự Lan'", () => {
+    const m = res.find((r) => r.communeId === "bn1")!;
+    expect(m.zone).toBe("II");
+    expect(m.matchMethod).toBe("exact");
   });
 });
 
