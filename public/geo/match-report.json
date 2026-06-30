@@ -1,0 +1,289 @@
+{
+  "total": 3321,
+  "byMethod": {
+    "exact": 1628,
+    "residual": 1693
+  },
+  "residual": 1693,
+  "unmatched": 0,
+  "perProvince": [
+    {
+      "provinceId": "01",
+      "province": "Hà Nội",
+      "total": 126,
+      "matched": 104,
+      "residual": 22,
+      "rate": 0.8253968253968254
+    },
+    {
+      "provinceId": "04",
+      "province": "Cao Bằng",
+      "total": 56,
+      "matched": 3,
+      "residual": 53,
+      "rate": 0.05357142857142857
+    },
+    {
+      "provinceId": "08",
+      "province": "Tuyên Quang",
+      "total": 124,
+      "matched": 8,
+      "residual": 116,
+      "rate": 0.06451612903225806
+    },
+    {
+      "provinceId": "11",
+      "province": "Điện Biên",
+      "total": 45,
+      "matched": 4,
+      "residual": 41,
+      "rate": 0.08888888888888889
+    },
+    {
+      "provinceId": "12",
+      "province": "Lai Châu",
+      "total": 38,
+      "matched": 2,
+      "residual": 36,
+      "rate": 0.05263157894736842
+    },
+    {
+      "provinceId": "14",
+      "province": "Sơn La",
+      "total": 75,
+      "matched": 4,
+      "residual": 71,
+      "rate": 0.05333333333333334
+    },
+    {
+      "provinceId": "15",
+      "province": "Lào Cai",
+      "total": 99,
+      "matched": 19,
+      "residual": 80,
+      "rate": 0.1919191919191919
+    },
+    {
+      "provinceId": "19",
+      "province": "Thái Nguyên",
+      "total": 92,
+      "matched": 43,
+      "residual": 49,
+      "rate": 0.4673913043478261
+    },
+    {
+      "provinceId": "20",
+      "province": "Lạng Sơn",
+      "total": 65,
+      "matched": 4,
+      "residual": 61,
+      "rate": 0.06153846153846154
+    },
+    {
+      "provinceId": "22",
+      "province": "Quảng Ninh",
+      "total": 54,
+      "matched": 47,
+      "residual": 7,
+      "rate": 0.8703703703703703
+    },
+    {
+      "provinceId": "24",
+      "province": "Bắc Ninh",
+      "total": 99,
+      "matched": 66,
+      "residual": 33,
+      "rate": 0.6666666666666666
+    },
+    {
+      "provinceId": "25",
+      "province": "Phú Thọ",
+      "total": 148,
+      "matched": 71,
+      "residual": 77,
+      "rate": 0.4797297297297297
+    },
+    {
+      "provinceId": "31",
+      "province": "Hải Phòng",
+      "total": 114,
+      "matched": 114,
+      "residual": 0,
+      "rate": 1
+    },
+    {
+      "provinceId": "33",
+      "province": "Hưng Yên",
+      "total": 104,
+      "matched": 63,
+      "residual": 41,
+      "rate": 0.6057692307692307
+    },
+    {
+      "provinceId": "37",
+      "province": "Ninh Bình",
+      "total": 129,
+      "matched": 92,
+      "residual": 37,
+      "rate": 0.7131782945736435
+    },
+    {
+      "provinceId": "38",
+      "province": "Thanh Hóa",
+      "total": 166,
+      "matched": 89,
+      "residual": 77,
+      "rate": 0.536144578313253
+    },
+    {
+      "provinceId": "40",
+      "province": "Nghệ An",
+      "total": 130,
+      "matched": 65,
+      "residual": 65,
+      "rate": 0.5
+    },
+    {
+      "provinceId": "42",
+      "province": "Hà Tĩnh",
+      "total": 69,
+      "matched": 12,
+      "residual": 57,
+      "rate": 0.17391304347826086
+    },
+    {
+      "provinceId": "44",
+      "province": "Quảng Trị",
+      "total": 78,
+      "matched": 41,
+      "residual": 37,
+      "rate": 0.5256410256410257
+    },
+    {
+      "provinceId": "46",
+      "province": "Huế",
+      "total": 40,
+      "matched": 35,
+      "residual": 5,
+      "rate": 0.875
+    },
+    {
+      "provinceId": "48",
+      "province": "Đà Nẵng",
+      "total": 94,
+      "matched": 59,
+      "residual": 35,
+      "rate": 0.6276595744680851
+    },
+    {
+      "provinceId": "51",
+      "province": "Quảng Ngãi",
+      "total": 96,
+      "matched": 25,
+      "residual": 71,
+      "rate": 0.2604166666666667
+    },
+    {
+      "provinceId": "52",
+      "province": "Gia Lai",
+      "total": 135,
+      "matched": 12,
+      "residual": 123,
+      "rate": 0.08888888888888889
+    },
+    {
+      "provinceId": "56",
+      "province": "Khánh Hòa",
+      "total": 65,
+      "matched": 53,
+      "residual": 12,
+      "rate": 0.8153846153846154
+    },
+    {
+      "provinceId": "66",
+      "province": "Đắk Lắk",
+      "total": 102,
+      "matched": 17,
+      "residual": 85,
+      "rate": 0.16666666666666666
+    },
+    {
+      "provinceId": "68",
+      "province": "Lâm Đồng",
+      "total": 124,
+      "matched": 43,
+      "residual": 81,
+      "rate": 0.3467741935483871
+    },
+    {
+      "provinceId": "75",
+      "province": "Đồng Nai",
+      "total": 95,
+      "matched": 83,
+      "residual": 12,
+      "rate": 0.8736842105263158
+    },
+    {
+      "provinceId": "79",
+      "province": "TP. Hồ Chí Minh",
+      "total": 168,
+      "matched": 154,
+      "residual": 14,
+      "rate": 0.9166666666666666
+    },
+    {
+      "provinceId": "80",
+      "province": "Tây Ninh",
+      "total": 96,
+      "matched": 82,
+      "residual": 14,
+      "rate": 0.8541666666666666
+    },
+    {
+      "provinceId": "82",
+      "province": "Đồng Tháp",
+      "total": 102,
+      "matched": 38,
+      "residual": 64,
+      "rate": 0.37254901960784315
+    },
+    {
+      "provinceId": "86",
+      "province": "Vĩnh Long",
+      "total": 124,
+      "matched": 51,
+      "residual": 73,
+      "rate": 0.4112903225806452
+    },
+    {
+      "provinceId": "91",
+      "province": "An Giang",
+      "total": 102,
+      "matched": 42,
+      "residual": 60,
+      "rate": 0.4117647058823529
+    },
+    {
+      "provinceId": "92",
+      "province": "Cần Thơ",
+      "total": 103,
+      "matched": 53,
+      "residual": 50,
+      "rate": 0.5145631067961165
+    },
+    {
+      "provinceId": "96",
+      "province": "Cà Mau",
+      "total": 64,
+      "matched": 30,
+      "residual": 34,
+      "rate": 0.46875
+    }
+  ],
+  "rules": [
+    "Names lower-cased, diacritics removed (đ→d), admin prefixes (Phường/Xã/...) stripped, whitespace collapsed.",
+    "Matching is province-scoped; commune names that repeat across provinces never match globally.",
+    "Communes not listed in the decree fall back to the lowest-wage zone present in their province.",
+    "Geometry simplified with turf tolerance 0.002; degenerate rings kept unsimplified."
+  ]
+}
