@@ -1,7 +1,9 @@
+import { PageHeader } from "~/components/shared/page-header";
+
 export default function Home() {
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center">
-      <h1 className="text-4xl font-bold">PNG Tool Host</h1>
+    <main className="bg-canvas text-ink min-h-screen p-8">
+      <PageHeader title="PNG Tool Host" description="It works" />
     </main>
   );
 }
