@@ -1,20 +1,19 @@
 {
   "total": 3321,
   "byMethod": {
-    "exact": 1632,
-    "residual": 1652,
-    "fuzzy": 37
+    "exact": 1628,
+    "residual": 1693
   },
-  "residual": 1652,
+  "residual": 1693,
   "unmatched": 0,
   "perProvince": [
     {
       "provinceId": "01",
       "province": "Hà Nội",
       "total": 126,
-      "matched": 106,
-      "residual": 20,
-      "rate": 0.8412698412698413
+      "matched": 104,
+      "residual": 22,
+      "rate": 0.8253968253968254
     },
     {
       "provinceId": "04",
@@ -60,41 +59,41 @@
       "provinceId": "15",
       "province": "Lào Cai",
       "total": 99,
-      "matched": 20,
-      "residual": 79,
-      "rate": 0.20202020202020202
+      "matched": 19,
+      "residual": 80,
+      "rate": 0.1919191919191919
     },
     {
       "provinceId": "19",
       "province": "Thái Nguyên",
       "total": 92,
-      "matched": 45,
-      "residual": 47,
-      "rate": 0.4891304347826087
+      "matched": 43,
+      "residual": 49,
+      "rate": 0.4673913043478261
     },
     {
       "provinceId": "20",
       "province": "Lạng Sơn",
       "total": 65,
-      "matched": 5,
-      "residual": 60,
-      "rate": 0.07692307692307693
+      "matched": 4,
+      "residual": 61,
+      "rate": 0.06153846153846154
     },
     {
       "provinceId": "22",
       "province": "Quảng Ninh",
       "total": 54,
-      "matched": 48,
-      "residual": 6,
-      "rate": 0.8888888888888888
+      "matched": 47,
+      "residual": 7,
+      "rate": 0.8703703703703703
     },
     {
       "provinceId": "24",
       "province": "Bắc Ninh",
       "total": 99,
-      "matched": 68,
-      "residual": 31,
-      "rate": 0.6868686868686869
+      "matched": 66,
+      "residual": 33,
+      "rate": 0.6666666666666666
     },
     {
       "provinceId": "25",
@@ -124,25 +123,25 @@
       "provinceId": "37",
       "province": "Ninh Bình",
       "total": 129,
-      "matched": 94,
-      "residual": 35,
-      "rate": 0.7286821705426356
+      "matched": 92,
+      "residual": 37,
+      "rate": 0.7131782945736435
     },
     {
       "provinceId": "38",
       "province": "Thanh Hóa",
       "total": 166,
-      "matched": 92,
-      "residual": 74,
-      "rate": 0.5542168674698795
+      "matched": 89,
+      "residual": 77,
+      "rate": 0.536144578313253
     },
     {
       "provinceId": "40",
       "province": "Nghệ An",
       "total": 130,
-      "matched": 67,
-      "residual": 63,
-      "rate": 0.5153846153846153
+      "matched": 65,
+      "residual": 65,
+      "rate": 0.5
     },
     {
       "provinceId": "42",
@@ -156,9 +155,9 @@
       "provinceId": "44",
       "province": "Quảng Trị",
       "total": 78,
-      "matched": 42,
-      "residual": 36,
-      "rate": 0.5384615384615384
+      "matched": 41,
+      "residual": 37,
+      "rate": 0.5256410256410257
     },
     {
       "provinceId": "46",
@@ -172,17 +171,17 @@
       "provinceId": "48",
       "province": "Đà Nẵng",
       "total": 94,
-      "matched": 60,
-      "residual": 34,
-      "rate": 0.6382978723404256
+      "matched": 59,
+      "residual": 35,
+      "rate": 0.6276595744680851
     },
     {
       "provinceId": "51",
       "province": "Quảng Ngãi",
       "total": 96,
-      "matched": 26,
-      "residual": 70,
-      "rate": 0.2708333333333333
+      "matched": 25,
+      "residual": 71,
+      "rate": 0.2604166666666667
     },
     {
       "provinceId": "52",
@@ -204,17 +203,17 @@
       "provinceId": "66",
       "province": "Đắk Lắk",
       "total": 102,
-      "matched": 18,
-      "residual": 84,
-      "rate": 0.17647058823529413
+      "matched": 17,
+      "residual": 85,
+      "rate": 0.16666666666666666
     },
     {
       "provinceId": "68",
       "province": "Lâm Đồng",
       "total": 124,
-      "matched": 44,
-      "residual": 80,
-      "rate": 0.3548387096774194
+      "matched": 43,
+      "residual": 81,
+      "rate": 0.3467741935483871
     },
     {
       "provinceId": "75",
@@ -228,49 +227,49 @@
       "provinceId": "79",
       "province": "TP. Hồ Chí Minh",
       "total": 168,
-      "matched": 156,
-      "residual": 12,
-      "rate": 0.9285714285714286
+      "matched": 154,
+      "residual": 14,
+      "rate": 0.9166666666666666
     },
     {
       "provinceId": "80",
       "province": "Tây Ninh",
       "total": 96,
-      "matched": 85,
-      "residual": 11,
-      "rate": 0.8854166666666666
+      "matched": 82,
+      "residual": 14,
+      "rate": 0.8541666666666666
     },
     {
       "provinceId": "82",
       "province": "Đồng Tháp",
+      "total": 102,
+      "matched": 38,
+      "residual": 64,
+      "rate": 0.37254901960784315
+    },
+    {
+      "provinceId": "86",
+      "province": "Vĩnh Long",
+      "total": 124,
+      "matched": 51,
+      "residual": 73,
+      "rate": 0.4112903225806452
+    },
+    {
+      "provinceId": "91",
+      "province": "An Giang",
       "total": 102,
       "matched": 42,
       "residual": 60,
       "rate": 0.4117647058823529
     },
     {
-      "provinceId": "86",
-      "province": "Vĩnh Long",
-      "total": 124,
-      "matched": 56,
-      "residual": 68,
-      "rate": 0.45161290322580644
-    },
-    {
-      "provinceId": "91",
-      "province": "An Giang",
-      "total": 102,
-      "matched": 46,
-      "residual": 56,
-      "rate": 0.45098039215686275
-    },
-    {
       "provinceId": "92",
       "province": "Cần Thơ",
       "total": 103,
-      "matched": 55,
-      "residual": 48,
-      "rate": 0.5339805825242718
+      "matched": 53,
+      "residual": 50,
+      "rate": 0.5145631067961165
     },
     {
       "provinceId": "96",
