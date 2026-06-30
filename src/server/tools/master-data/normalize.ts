@@ -25,7 +25,7 @@ export function normalizePrice(raw: string | null | undefined): number | null {
   let s = raw!.trim();
   if (s.includes(",") && !s.includes(".")) {
     const [, frac] = s.split(",");
-    s = frac && frac.length === 2 ? s.replace(",", ".") : s.replace(/,/g, "");
+    s = frac?.length === 2 ? s.replace(",", ".") : s.replace(/,/g, "");
   } else {
     s = s.replace(/,/g, "");
   }
@@ -54,18 +54,18 @@ export function normalizeDate(
   const s = raw!.trim();
   let m: RegExpMatchArray | null;
 
-  if ((m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/))) {
-    const [y, mo, d] = [+m[1], +m[2], +m[3]];
+  if ((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(s))) {
+    const [y, mo, d] = [+(m[1] ?? "0"), +(m[2] ?? "0"), +(m[3] ?? "0")];
     return valid(y, mo, d) ? { iso: iso(y, mo, d), ambiguous: false, invalid: false }
                            : { iso: null, ambiguous: false, invalid: true };
   }
-  if ((m = s.match(/^(\d{1,2})-([A-Za-z]{3})-(\d{2})$/))) {
-    const mo = MONTHS[m[2].toLowerCase()];
+  if ((m = /^(\d{1,2})-([A-Za-z]{3})-(\d{2})$/.exec(s))) {
+    const mo = MONTHS[(m[2] ?? "").toLowerCase()];
     if (!mo) return { iso: null, ambiguous: false, invalid: true };
-    return { iso: iso(2000 + +m[3], mo, +m[1]), ambiguous: false, invalid: false };
+    return { iso: iso(2000 + +(m[3] ?? "0"), mo, +(m[1] ?? "0")), ambiguous: false, invalid: false };
   }
-  if ((m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/))) {
-    const a = +m[1], b = +m[2], y = +m[3];
+  if ((m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s))) {
+    const a = +(m[1] ?? "0"), b = +(m[2] ?? "0"), y = +(m[3] ?? "0");
     if (a > 12 && b <= 12) return { iso: iso(y, b, a), ambiguous: false, invalid: false }; // D/M
     if (b > 12 && a <= 12) return { iso: iso(y, a, b), ambiguous: false, invalid: false }; // M/D
     if (a <= 12 && b <= 12) {
@@ -85,8 +85,8 @@ export function normalizeStatus(raw: string | null | undefined): string | null {
 
 export function normalizeLine(raw: string | null | undefined): string | null {
   if (blank(raw)) return null;
-  const m = raw!.trim().match(/(\d+)/);
-  return m ? `L${m[1]}` : raw!.trim();
+  const m = /(\d+)/.exec(raw!.trim());
+  return m ? `L${m[1] ?? ""}` : raw!.trim();
 }
 
 export function normalizeUom(raw: string | null | undefined): string | null {

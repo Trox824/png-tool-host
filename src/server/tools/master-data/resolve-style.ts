@@ -6,12 +6,12 @@ export function normalizeStyle(raw: string | null | undefined): string | null {
   const stripped = upper.replace(/[\s\-_.]/g, "");
 
   // DCT-4420 family: detect the T4420 / 4420 core regardless of prefix.
-  if (/T4420$/.test(stripped) || /^DCT4420$/.test(stripped) || /DC?T?4420$/.test(stripped)) {
+  if (stripped.endsWith("T4420") || /^DCT4420$/.test(stripped) || /DC?T?4420$/.test(stripped)) {
     if (stripped.includes("4420")) return "DCT-4420";
   }
 
   // Generic: alpha prefix + numeric suffix, STYLE -> ST.
-  const m = stripped.match(/^([A-Z]+?)0*(\d{3,})$/) ?? stripped.match(/^([A-Z]+)(\d{3,})$/);
+  const m = /^([A-Z]+?)0*(\d{3,})$/.exec(stripped) ?? /^([A-Z]+)(\d{3,})$/.exec(stripped);
   if (!m) return null; // bare number (no alpha prefix) never becomes a style
   let prefix = m[1];
   const num = m[2];

@@ -5,7 +5,7 @@ import { buildMaterialResolver } from "./resolve-material";
 import { buildSalesFacts, buildProductionFacts, buildMaterialFacts, type Resolvers } from "./facts";
 import { dedupeByKey } from "./dedupe";
 import { buildDqReport } from "./dq-report";
-import type { PipelineResult, SourceSystem } from "./types";
+import type { PipelineResult } from "./types";
 
 export function runPipeline(raw: {
   sales?: string; material?: string; production?: string; aliases?: string;
@@ -48,9 +48,9 @@ export function runPipeline(raw: {
   const matDedup = dedupeByKey(m.facts, (f) => f.material_po_no);
 
   const duplicates = [
-    ...salesDedup.duplicates.map((d) => ({ source_system: "sales" as SourceSystem, id: d.sales_order_no })),
-    ...prodDedup.duplicates.map((d) => ({ source_system: "production" as SourceSystem, id: d.prod_order_no })),
-    ...matDedup.duplicates.map((d) => ({ source_system: "material" as SourceSystem, id: d.material_po_no })),
+    ...salesDedup.duplicates.map((d) => ({ source_system: "sales" as const, id: d.sales_order_no })),
+    ...prodDedup.duplicates.map((d) => ({ source_system: "production" as const, id: d.prod_order_no })),
+    ...matDedup.duplicates.map((d) => ({ source_system: "material" as const, id: d.material_po_no })),
   ];
 
   const crosswalk = [...s.crosswalk, ...p.crosswalk, ...m.crosswalk];

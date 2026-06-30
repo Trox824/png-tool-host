@@ -17,14 +17,14 @@ export function parseBuyerPo(raw: string | null | undefined): BuyerPo {
     return { raw: original, normalized: null, prefix: null, orderKey: null, customer: null };
   }
   const normalized = original.toUpperCase().replace(/[\s\-]/g, "");
-  const m = normalized.match(/^([A-Z]{3})(\d{6})$/);
+  const m = /^([A-Z]{3})(\d{6})$/.exec(normalized);
   if (!m) return { raw: original, normalized, prefix: null, orderKey: null, customer: null };
-  const prefix = m[1];
+  const prefix = m[1] ?? null;
   return {
     raw: original,
     normalized,
     prefix,
-    orderKey: m[2],
-    customer: PO_PREFIX_TO_CUSTOMER[prefix] ?? null,
+    orderKey: m[2] ?? null,
+    customer: prefix !== null ? (PO_PREFIX_TO_CUSTOMER[prefix] ?? null) : null,
   };
 }

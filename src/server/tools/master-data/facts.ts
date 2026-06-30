@@ -35,7 +35,7 @@ function pushReview(
     review.push({
       source_system, source_record_id: id, field, raw_value,
       confidence: match.confidence,
-      reason: match.notes || `low confidence ${field}`,
+      reason: match.notes ?? `low confidence ${field}`,
     });
   }
 }

@@ -47,10 +47,11 @@ describe("buildSalesFacts", () => {
     const { facts: lowConfFacts, review: lowConfReview } = buildSalesFacts(unresolvableRows, resolvers);
 
     expect(lowConfFacts).toHaveLength(1);
-    expect(lowConfFacts[0].sales_order_no).toBe("SO-LOW");
-    expect(lowConfFacts[0].customer_id).toBeNull();
-    expect(lowConfFacts[0].style_id).toBeNull();
-    expect(lowConfFacts[0].min_confidence).toBe(0);
+    const lowFact = lowConfFacts[0]!;
+    expect(lowFact.sales_order_no).toBe("SO-LOW");
+    expect(lowFact.customer_id).toBeNull();
+    expect(lowFact.style_id).toBeNull();
+    expect(lowFact.min_confidence).toBe(0);
 
     const reviewItems = lowConfReview.filter((r) => r.source_record_id === "SO-LOW");
     expect(reviewItems.length).toBeGreaterThan(0);
@@ -84,8 +85,9 @@ describe("buildProductionFacts", () => {
     }];
     const { facts: lcFacts, review: lcReview } = buildProductionFacts(lowConfRows, resolvers);
 
-    expect(lcFacts[0].prod_order_no).toBe("PO-LOW");
-    expect(lcFacts[0].min_confidence).toBe(0);
+    const lcFact = lcFacts[0]!;
+    expect(lcFact.prod_order_no).toBe("PO-LOW");
+    expect(lcFact.min_confidence).toBe(0);
     expect(lcReview.filter((r) => r.source_record_id === "PO-LOW").length).toBeGreaterThan(0);
   });
 });
@@ -114,9 +116,10 @@ describe("buildMaterialFacts", () => {
     }];
     const { facts: matFacts, review: matReview } = buildMaterialFacts(matRows, resolvers);
 
-    expect(matFacts[0].material_po_no).toBe("MPO-002");
-    expect(matFacts[0].customer_id).toBeNull();
-    expect(matFacts[0].min_confidence).toBeLessThan(1);
+    const matFact = matFacts[0]!;
+    expect(matFact.material_po_no).toBe("MPO-002");
+    expect(matFact.customer_id).toBeNull();
+    expect(matFact.min_confidence).toBeLessThan(1);
 
     const custReview = matReview.filter((r) => r.source_record_id === "MPO-002" && r.field === "customer");
     expect(custReview.length).toBeGreaterThan(0);

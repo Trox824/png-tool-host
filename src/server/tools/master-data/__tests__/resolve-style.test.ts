@@ -22,7 +22,7 @@ describe("buildStyleResolver", () => {
   it("assigns deterministic STYLE ids and resolves variants to one id", () => {
     const { master, resolve } = buildStyleResolver(["ST 1024", "STYLE-1024", "DC T4420"]);
     expect(master.map((m) => m.canonical_style)).toEqual(["DCT-4420", "ST-1024"]);
-    expect(master[0].master_id).toBe("STYLE-0001");
+    expect(master[0]?.master_id).toBe("STYLE-0001");
     expect(resolve("ST1024").masterId).toBe(resolve("STYLE 1024").masterId);
     expect(resolve("ST1024").rule).toBe("normalized_code");
     expect(resolve("2025").rule).toBe("unmatched");

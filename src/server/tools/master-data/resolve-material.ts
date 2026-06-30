@@ -3,7 +3,7 @@ import type { EntityMatch, MasterMaterialRow } from "./types";
 export function normalizeMaterialCode(raw: string | null | undefined): string | null {
   if (raw == null || raw.trim() === "") return null;
   const stripped = raw.toUpperCase().replace(/[\s\-_.]/g, "");
-  const m = stripped.match(/^([A-Z]+)(\d+)$/);
+  const m = /^([A-Z]+)(\d+)$/.exec(stripped);
   if (!m) return null;
   return `${m[1]}-${m[2]}`; // keep numeric token verbatim -> leading zeros preserved
 }

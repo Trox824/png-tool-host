@@ -8,7 +8,7 @@ const read = (f: string) => readFileSync(`${DIR}/${f}`, "utf8");
 
 describe("masterData.process", () => {
   it("returns a pipeline result", async () => {
-    const caller = createCallerFactory(appRouter)({ headers: new Headers() } as never);
+    const caller = createCallerFactory(appRouter)({ headers: new Headers() });
     const res = await caller.masterData.process({
       sales: read("sales_orders.csv"),
       production: read("production_orders.csv"),
