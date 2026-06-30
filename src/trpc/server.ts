@@ -25,10 +25,6 @@ const getQueryClient = cache(createQueryClient);
 const caller = createCaller(createContext);
 
 export const { trpc: api, HydrateClient } = createHydrationHelpers<AppRouter>(
-  // Cast required: tRPC's AnyRouter-extends-TRouter guard trips when TRouter has
-  // no procedures (empty record), because Router<any,any> structurally extends
-  // Router<TRoot,{}> without extra procedure properties. Safe at runtime.
-  // eslint-disable-next-line @typescript-eslint/no-unsafe-argument, @typescript-eslint/no-explicit-any
-  caller as any,
+  caller,
   getQueryClient
 );
