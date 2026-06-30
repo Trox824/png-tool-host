@@ -23,16 +23,37 @@ interface ResultsTabsProps {
 export function ResultsTabs({ result }: ResultsTabsProps) {
   return (
     <Tabs defaultValue="customers" className="flex flex-col gap-4">
-      <TabsList className="flex h-auto w-full flex-wrap justify-start gap-1 bg-transparent p-0">
-        <TabsTrigger value="customers">Customers</TabsTrigger>
-        <TabsTrigger value="styles">Styles</TabsTrigger>
-        <TabsTrigger value="materials">Materials</TabsTrigger>
-        <TabsTrigger value="crosswalk">Crosswalk</TabsTrigger>
-        <TabsTrigger value="sales">Sales</TabsTrigger>
-        <TabsTrigger value="production">Production</TabsTrigger>
-        <TabsTrigger value="material-facts">Material</TabsTrigger>
-        <TabsTrigger value="review">Review queue</TabsTrigger>
-        <TabsTrigger value="dq">DQ report</TabsTrigger>
+      <TabsList
+        variant="line"
+        className="h-auto w-full flex-wrap justify-start"
+      >
+        <TabsTrigger value="customers" className="flex-none">
+          Customers
+        </TabsTrigger>
+        <TabsTrigger value="styles" className="flex-none">
+          Styles
+        </TabsTrigger>
+        <TabsTrigger value="materials" className="flex-none">
+          Materials
+        </TabsTrigger>
+        <TabsTrigger value="crosswalk" className="flex-none">
+          Crosswalk
+        </TabsTrigger>
+        <TabsTrigger value="sales" className="flex-none">
+          Sales
+        </TabsTrigger>
+        <TabsTrigger value="production" className="flex-none">
+          Production
+        </TabsTrigger>
+        <TabsTrigger value="material-facts" className="flex-none">
+          Material
+        </TabsTrigger>
+        <TabsTrigger value="review" className="flex-none">
+          Review queue
+        </TabsTrigger>
+        <TabsTrigger value="dq" className="flex-none">
+          DQ report
+        </TabsTrigger>
       </TabsList>
 
       <TabsContent value="customers">

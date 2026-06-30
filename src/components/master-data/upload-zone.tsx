@@ -1,6 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { Upload, Check, Circle } from "lucide-react";
+import { cn } from "~/lib/utils";
 import { Button } from "~/components/ui/button";
 import {
   Select,
@@ -42,6 +44,38 @@ function toneName(role: DetectedRole): "success" | "warning" {
   return role !== null ? "success" : "warning";
 }
 
+const EXPECTED: {
+  key: SlotKey;
+  label: string;
+  hint: string;
+  required: "always" | "one-of";
+}[] = [
+  {
+    key: "sales",
+    label: "Sales orders",
+    hint: "has sales_order_no",
+    required: "one-of",
+  },
+  {
+    key: "production",
+    label: "Production orders",
+    hint: "has prod_order_no",
+    required: "one-of",
+  },
+  {
+    key: "material",
+    label: "Material purchases",
+    hint: "has material_po_no",
+    required: "one-of",
+  },
+  {
+    key: "aliases",
+    label: "Buyer aliases",
+    hint: "has canonical_customer + alias",
+    required: "always",
+  },
+];
+
 let _idCounter = 0;
 function nextId(): string {
   return `file-${++_idCounter}`;
@@ -49,6 +83,7 @@ function nextId(): string {
 
 export function UploadZone({ onProcess, isLoading }: UploadZoneProps) {
   const [fileItems, setFileItems] = useState<FileItem[]>([]);
+  const [isDragging, setIsDragging] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   async function handleFiles(fileList: FileList) {
@@ -124,40 +159,96 @@ export function UploadZone({ onProcess, isLoading }: UploadZoneProps) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex items-center gap-3">
-        <input
-          ref={inputRef}
-          type="file"
-          multiple
-          accept=".csv,text/csv"
-          className="hidden"
-          onChange={(e) => {
-            const files = e.target.files;
-            if (files && files.length > 0) {
-              void handleFiles(files);
-            }
-            // Reset value so the same files can be re-picked
-            e.target.value = "";
-          }}
-        />
-        <Button
-          variant="outline"
-          onClick={() => inputRef.current?.click()}
-          disabled={isLoading}
-        >
-          Select CSV files
-        </Button>
-        {fileItems.length === 0 && (
-          <span className="text-sm text-ink-subtle">
-            Select one or more CSV files — role is detected automatically.
-          </span>
+      <input
+        ref={inputRef}
+        type="file"
+        multiple
+        accept=".csv,text/csv"
+        className="hidden"
+        onChange={(e) => {
+          const files = e.target.files;
+          if (files && files.length > 0) {
+            void handleFiles(files);
+          }
+          // Reset value so the same files can be re-picked
+          e.target.value = "";
+        }}
+      />
+
+      <div
+        role="button"
+        tabIndex={0}
+        onClick={() => !isLoading && inputRef.current?.click()}
+        onKeyDown={(e) => {
+          if ((e.key === "Enter" || e.key === " ") && !isLoading) {
+            e.preventDefault();
+            inputRef.current?.click();
+          }
+        }}
+        onDragOver={(e) => {
+          e.preventDefault();
+          if (!isLoading) setIsDragging(true);
+        }}
+        onDragLeave={(e) => {
+          e.preventDefault();
+          setIsDragging(false);
+        }}
+        onDrop={(e) => {
+          e.preventDefault();
+          setIsDragging(false);
+          if (isLoading) return;
+          const files = e.dataTransfer.files;
+          if (files && files.length > 0) void handleFiles(files);
+        }}
+        className={cn(
+          "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors",
+          isDragging
+            ? "border-primary bg-primary/5"
+            : "border-hairline bg-surface-1 hover:border-ink-subtle",
+          isLoading && "cursor-not-allowed opacity-60",
         )}
-        {fileItems.length > 0 && (
-          <span className="text-sm text-ink-subtle">
-            {fileItems.length} file{fileItems.length !== 1 ? "s" : ""} selected.
-            Pick again to add more.
-          </span>
-        )}
+      >
+        <Upload className="size-6 text-ink-subtle" />
+        <span className="text-sm font-medium text-ink">
+          Drop CSV files here, or click to browse
+        </span>
+        <span className="text-xs text-ink-subtle">
+          {fileItems.length === 0
+            ? "Role is detected automatically from each file's columns."
+            : `${fileItems.length} file${fileItems.length !== 1 ? "s" : ""} added — drop or click to add more.`}
+        </span>
+      </div>
+
+      <div className="flex flex-col gap-2 rounded-lg border border-hairline bg-surface-1 px-4 py-3">
+        <span className="text-xs font-medium text-ink-subtle">
+          Expected files
+        </span>
+        <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
+          {EXPECTED.map((exp) => {
+            const present = roleCount[exp.key] > 0;
+            return (
+              <div key={exp.key} className="flex items-center gap-2 text-sm">
+                {present ? (
+                  <Check className="size-4 shrink-0 text-success" />
+                ) : (
+                  <Circle className="size-4 shrink-0 text-ink-subtle/50" />
+                )}
+                <span className={present ? "text-ink" : "text-ink-subtle"}>
+                  {exp.label}
+                </span>
+                <span className="text-xs text-ink-subtle">
+                  ({exp.hint})
+                </span>
+                {exp.required === "always" && (
+                  <span className="text-xs text-warning">required</span>
+                )}
+              </div>
+            );
+          })}
+        </div>
+        <span className="text-xs text-ink-subtle">
+          Buyer aliases required; at least one of Sales / Production / Material.
+        </span>
       </div>
 
       {fileItems.length > 0 && (
