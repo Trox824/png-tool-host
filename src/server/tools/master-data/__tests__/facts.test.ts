@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { buildSalesFacts, type Resolvers } from "~/server/tools/master-data/facts";
+import {
+  buildSalesFacts, buildProductionFacts, buildMaterialFacts, type Resolvers,
+} from "~/server/tools/master-data/facts";
 
 const resolvers: Resolvers = {
   customer: (raw) => raw.toLowerCase().includes("mlb")
@@ -8,7 +10,9 @@ const resolvers: Resolvers = {
   style: (raw) => raw.replace(/\D/g, "") === "7788"
     ? { canonical: "ST-7788", masterId: "STYLE-0007", rule: "normalized_code", confidence: 0.95 }
     : { canonical: null, masterId: null, rule: "unmatched", confidence: 0 },
-  material: () => ({ canonical: null, masterId: null, rule: "unmatched", confidence: 0 }),
+  material: (raw) => raw === "FAB-001"
+    ? { canonical: "FAB-001", masterId: "MAT-0001", rule: "exact_alias", confidence: 1 }
+    : { canonical: null, masterId: null, rule: "unmatched", confidence: 0 },
   customerIdByCanonical: new Map([["MLB", "CUST-0002"]]),
 };
 
@@ -33,5 +37,88 @@ describe("buildSalesFacts", () => {
   });
   it("does not flag a fully-resolved row", () => {
     expect(review).toHaveLength(0);
+  });
+  it("never drops a row even when customer and style both unmatched (confidence 0)", () => {
+    const unresolvableRows = [{
+      sales_order_no: "SO-LOW", buyer_name: "UnknownBuyer", buyer_po: "UNK-999",
+      style_code: "UNKNOWN-STYLE", order_qty: "100", unit_price: "5.00", currency: "usd",
+      order_date: "2025-06-01", ship_date: "2025-06-15", status: "Pending",
+    }];
+    const { facts: lowConfFacts, review: lowConfReview } = buildSalesFacts(unresolvableRows, resolvers);
+
+    expect(lowConfFacts).toHaveLength(1);
+    expect(lowConfFacts[0].sales_order_no).toBe("SO-LOW");
+    expect(lowConfFacts[0].customer_id).toBeNull();
+    expect(lowConfFacts[0].style_id).toBeNull();
+    expect(lowConfFacts[0].min_confidence).toBe(0);
+
+    const reviewItems = lowConfReview.filter((r) => r.source_record_id === "SO-LOW");
+    expect(reviewItems.length).toBeGreaterThan(0);
+    const customerReview = reviewItems.some((r) => r.field === "customer");
+    const styleReview = reviewItems.some((r) => r.field === "style");
+    expect(customerReview || styleReview).toBe(true);
+  });
+});
+
+describe("buildProductionFacts", () => {
+  const rows = [{
+    prod_order_no: "PO-001", buyer: "MLB", buyer_po_ref: "MLB-450002",
+    style_ref: "ST 7788", line: "1", planned_qty: "5,000", actual_qty: "4,900",
+    start_date: "2025-05-10", finish_date: "2025-06-10", status: "In Progress",
+  }];
+  const { facts, review } = buildProductionFacts(rows, resolvers);
+
+  it("maps production fact fields correctly", () => {
+    expect(facts[0]).toMatchObject({
+      prod_order_no: "PO-001", customer_id: "CUST-0002", style_id: "STYLE-0007",
+      order_key: "450002", line: "L1", planned_qty: 5000, actual_qty: 4900,
+      start_date: "2025-05-10", finish_date: "2025-06-10", status: "In Progress",
+    });
+  });
+
+  it("flags low-confidence production matches for review", () => {
+    const lowConfRows = [{
+      prod_order_no: "PO-LOW", buyer: "Unknown", buyer_po_ref: "UNK-999",
+      style_ref: "UNKNOWN", line: "A", planned_qty: "100", actual_qty: "50",
+      start_date: "2025-06-01", finish_date: "2025-06-20", status: "Pending",
+    }];
+    const { facts: lcFacts, review: lcReview } = buildProductionFacts(lowConfRows, resolvers);
+
+    expect(lcFacts[0].prod_order_no).toBe("PO-LOW");
+    expect(lcFacts[0].min_confidence).toBe(0);
+    expect(lcReview.filter((r) => r.source_record_id === "PO-LOW").length).toBeGreaterThan(0);
+  });
+});
+
+describe("buildMaterialFacts", () => {
+  const rows = [{
+    material_po_no: "MPO-001", material_code: "FAB-001", related_style: "ST 7788",
+    buyer_po: "MLB-450003", qty: "2,000", unit_cost: "15.50", currency: "usd",
+    order_date: "2025-05-15", uom: "YDS", color: "Blue",
+  }];
+  const { facts, review } = buildMaterialFacts(rows, resolvers);
+
+  it("maps material fact fields correctly", () => {
+    expect(facts[0]).toMatchObject({
+      material_po_no: "MPO-001", material_id: "MAT-0001", style_id: "STYLE-0007",
+      customer_id: "CUST-0002", order_key: "450003", qty: 2000, unit_cost: 15.5,
+      currency: "USD", uom: "yds", color: "Blue", order_date: "2025-05-15",
+    });
+  });
+
+  it("routes material facts with unmatched customer to review despite resolution attempt", () => {
+    const matRows = [{
+      material_po_no: "MPO-002", material_code: "FAB-001", related_style: "ST 7788",
+      buyer_po: "XYZ-888", qty: "1,000", unit_cost: "12.00", currency: "eur",
+      order_date: "2025-05-20", uom: "KG", color: "Red",
+    }];
+    const { facts: matFacts, review: matReview } = buildMaterialFacts(matRows, resolvers);
+
+    expect(matFacts[0].material_po_no).toBe("MPO-002");
+    expect(matFacts[0].customer_id).toBeNull();
+    expect(matFacts[0].min_confidence).toBeLessThan(1);
+
+    const custReview = matReview.filter((r) => r.source_record_id === "MPO-002" && r.field === "customer");
+    expect(custReview.length).toBeGreaterThan(0);
   });
 });

@@ -25,4 +25,12 @@ describe("buildDqReport", () => {
     expect(markdown).toMatch(/Human Review/i);
     expect(markdown).toMatch(/SO-002/);
   });
+  it("counts ambiguous date orders separately from low-confidence matches", () => {
+    expect(stats.ambiguous_dates).toBe(1);
+    expect(stats.low_confidence).toBe(0);
+  });
+  it("includes ambiguous_dates in markdown report", () => {
+    expect(markdown).toMatch(/ambiguous dates:/i);
+    expect(markdown).toMatch(/ambiguous dates: 1/);
+  });
 });

@@ -15,6 +15,7 @@ export type DqInput = {
 export function buildDqReport(input: DqInput): { markdown: string; stats: Record<string, number> } {
   const unmatched = input.crosswalk.filter((c) => c.match_rule === "unmatched").length;
   const invalidDates = input.reviewQueue.filter((r) => r.reason === "invalid date").length;
+  const ambiguousDates = input.reviewQueue.filter((r) => r.reason === "ambiguous date order").length;
   const lowConf = input.reviewQueue.filter((r) => r.confidence < 0.8 && r.reason !== "invalid date" && r.reason !== "ambiguous date order").length;
 
   const stats: Record<string, number> = {
@@ -23,7 +24,7 @@ export function buildDqReport(input: DqInput): { markdown: string; stats: Record
     styles_created: input.masterStyle.length,
     materials_created: input.masterMaterial.length,
     duplicates: input.duplicates.length,
-    unmatched, invalid_dates: invalidDates, low_confidence: lowConf,
+    unmatched, invalid_dates: invalidDates, ambiguous_dates: ambiguousDates, low_confidence: lowConf,
     review_items: input.reviewQueue.length,
   };
 
@@ -54,6 +55,7 @@ export function buildDqReport(input: DqInput): { markdown: string; stats: Record
 - duplicates: ${stats.duplicates}
 - unmatched references: ${stats.unmatched}
 - invalid dates: ${stats.invalid_dates}
+- ambiguous dates: ${stats.ambiguous_dates}
 - low-confidence matches: ${stats.low_confidence}
 - total review items: ${stats.review_items}
 

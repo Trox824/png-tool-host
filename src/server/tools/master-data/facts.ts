@@ -114,6 +114,7 @@ export function buildMaterialFacts(rows: RawRows, r: Resolvers) {
   for (const row of rows) {
     const id = row.material_po_no ?? "";
     const po = parseBuyerPo(row.buyer_po);
+    // Material POs carry no buyer name so customer is intentionally unresolved; will be routed to review for manual reconciliation
     const cust = combineCustomer({ canonical: null, masterId: null, rule: "unmatched", confidence: 0 }, po, r.customerIdByCanonical);
     const style = r.style(row.related_style ?? "");
     const mat = r.material(row.material_code ?? "");
