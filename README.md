@@ -1,6 +1,6 @@
 # PNG Tool Host
 
-A Next.js-powered web platform for enterprise data tools. Currently hosts **Tool #1: Master Data Cleaner**, with **Tool #2: Geo Wage Map** coming soon.
+A Next.js-powered web platform for enterprise data tools. Hosts **Tool #1: Master Data Cleaner** and **Tool #2: Geo Wage Map**.
 
 ## Overview
 
@@ -224,7 +224,7 @@ This runs two scripts in sequence:
 1. `scripts/geo-map/extract-wage-zones.ts` — parses the decree and emits `data/geo/wage_zones.json`
 2. `scripts/geo-map/build.ts` — joins wage zones to commune boundaries and writes `public/geo/communes.geojson` + `public/geo/match-report.json`
 
-The committed outputs reflect a build over 3 321 commune features (exact: 1 632, fuzzy: 37, residual: 1 652, unmatched: 0).
+The committed outputs reflect a build over 3 321 commune features (exact: 1 629, residual: 1 692, unmatched: 0). Every commune receives a zone, so `unmatched` is always 0.
 
 ### Performance Notes
 
@@ -232,11 +232,12 @@ The committed outputs reflect a build over 3 321 commune features (exact: 1 632,
 - **Serving:** The GeoJSON is a single `FeatureCollection` served as a static, gzipped asset by Next.js.
 - **Rendering:** Drawn on a Leaflet canvas layer (`preferCanvas: true`) for smooth performance at 3 000+ features.
 
-### Wage Zone Assumptions
+### Matching & Wage Zone Assumptions
 
-- Communes not listed in the decree fall back to the **lowest-wage zone present in their province**.
-- Matching is province-scoped; commune names that repeat across provinces never match globally.
-- Names are normalised (lower-cased, diacritics removed, admin prefixes stripped) before matching.
+- Matching is **province-scoped**; commune names that repeat across provinces never match globally.
+- Two-pass name matching: (1) a diacritic-preserving exact match with Vietnamese **tone-mark placement canonicalised** (so orthographic variants like `Hòa`/`Hoà` unify while `Đồng`≠`Đông` and `Thọ`≠`Tho` stay distinct); (2) a consumption-guarded diacritic-stripped fallback that only fires on decree entries not already claimed by an exact match (recovers OCR tone-drops like decree `Tự Lan` → `Tự Lạn` without mis-merging genuinely different communes such as `Mỹ Thọ` vs `Mỹ Tho`).
+- No fuzzy/edit-distance matching: an accuracy audit found phonetic near-matches were uniformly false positives, so the fuzzy tier was removed.
+- Communes not found by either pass fall back to the **lowest-wage zone present in their province** (`residual`).
 
 ---
 
