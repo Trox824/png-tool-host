@@ -11,11 +11,12 @@ export const COMMUNES_DIR = `${DATA_DIR}/communes`;
  * We wrap each ring as a single-ring polygon: ring → [ring].
  */
 function normalizePolygons(raw: unknown): CommuneRaw {
-  const w = raw as CommuneRaw & { polygons: number[][][] };
-  return {
+  const w = raw as any;
+  const normalized = {
     ...w,
-    polygons: w.polygons.map((ring) => [ring]),
-  };
+    polygons: w.polygons.map((ring: number[][]): number[][][] => [ring]),
+  } as CommuneRaw;
+  return normalized;
 }
 
 export async function loadCommuneFiles(): Promise<CommuneFile[]> {

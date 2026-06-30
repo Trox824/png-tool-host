@@ -31,6 +31,7 @@ describe("parseBodyRates", () => {
   });
 
   it("warns when a zone is missing", () => {
+    // eslint-disable-next-line @typescript-eslint/no-empty-function
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     const partialBody = `
 Vùng I

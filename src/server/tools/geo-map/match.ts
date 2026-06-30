@@ -9,14 +9,16 @@ function levenshtein(a: string, b: string): number {
   if (!m) return n; if (!n) return m;
   const d = Array.from({ length: n + 1 }, (_, j) => j);
   for (let i = 1; i <= m; i++) {
-    let prev = d[0]; d[0] = i;
+    let prev = d[0]!; d[0] = i;
     for (let j = 1; j <= n; j++) {
-      const tmp = d[j];
-      d[j] = Math.min(d[j] + 1, d[j - 1] + 1, prev + (a[i - 1] === b[j - 1] ? 0 : 1));
+      const tmp = d[j]!;
+      const aChar = a[i - 1]!;
+      const bChar = b[j - 1]!;
+      d[j] = Math.min(d[j]! + 1, d[j - 1]! + 1, prev + (aChar === bChar ? 0 : 1));
       prev = tmp;
     }
   }
-  return d[n];
+  return d[n]!;
 }
 
 function ratio(a: string, b: string): number {

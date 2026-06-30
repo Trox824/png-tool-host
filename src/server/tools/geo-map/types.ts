@@ -65,7 +65,8 @@ export const WageZonesSchema: z.ZodType<WageZones> = z.object({
 
 export function residualZone(present: Zone[]): Zone | null {
   for (let i = ZONES.length - 1; i >= 0; i--) {
-    if (present.includes(ZONES[i])) return ZONES[i];
+    const zone = ZONES[i];
+    if (zone && present.includes(zone)) return zone;
   }
   return null;
 }

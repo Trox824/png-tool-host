@@ -10,8 +10,8 @@ export function parseBodyRates(bodyText: string): ZoneRates {
   const re = /Vùng\s+(IV|III|II|I)\b([\s\S]*?)(\d{1,2}(?:\.\d{3})+)/g;
   let m: RegExpExecArray | null;
   while ((m = re.exec(bodyText)) !== null) {
-    const zone = ZONE_WORDS[m[1]];
-    const value = Number(m[3].replace(/\./g, ""));
+    const zone = ZONE_WORDS[m[1]!];
+    const value = Number(m[3]!.replace(/\./g, ""));
     if (zone && rates[zone] === undefined) rates[zone] = value;
   }
   // Warn about any missing zones
@@ -102,11 +102,10 @@ export function parseAnnex(annexText: string): Record<string, Partial<Record<Zon
   for (const chunk of chunks) {
     // Extract province name: from after "N. Thành phố/Tỉnh " up to the first zone header.
     // Also updated lookahead to tolerate dashless zone headers (M1).
-    const provMatch = chunk.match(
-      /^\d{1,2}\.\s+(?:Thành phố|Tỉnh)\s+([\s\S]+?)(?=\s*-?\s*Vùng\s+(?:IV|III|II|I)\s*,)/,
-    );
+    const provRe = /^\d{1,2}\.\s+(?:Thành phố|Tỉnh)\s+([\s\S]+?)(?=\s*-?\s*Vùng\s+(?:IV|III|II|I)\s*,)/;
+    const provMatch = provRe.exec(chunk);
     if (!provMatch) continue;
-    const provKey = normalizeName(provMatch[1].replace(/\s+/g, " ").trim());
+    const provKey = normalizeName(provMatch[1]!.replace(/\s+/g, " ").trim());
 
     // Split chunk by zone headers.
     // With a capture group in the split regex, JavaScript gives:
@@ -116,14 +115,14 @@ export function parseAnnex(annexText: string): Record<string, Partial<Record<Zon
 
     // parts[0] is the province header (preamble); zones start at parts[1] (ID) + parts[2] (content)
     for (let i = 1; i < parts.length - 1; i += 2) {
-      const zone = ZONE_WORDS[parts[i]];
+      const zone = ZONE_WORDS[parts[i]!];
       if (!zone) continue;
 
       const content = (parts[i + 1] ?? "").trim();
       const names = parseCommunes(content);
 
       if (names.length > 0) {
-        if (!out[provKey]) out[provKey] = {};
+        out[provKey] ??= {};
         out[provKey][zone] = (out[provKey][zone] ?? []).concat(names);
       }
     }

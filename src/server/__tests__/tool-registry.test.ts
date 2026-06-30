@@ -2,9 +2,9 @@ import { describe, it, expect } from "vitest";
 import { TOOLS, getTool } from "~/server/tool-registry";
 
 describe("tool-registry", () => {
-  it("registers master-data as live and geo-map as coming-soon", () => {
+  it("registers master-data as live and geo-map as live", () => {
     expect(getTool("master-data")?.status).toBe("live");
-    expect(getTool("geo-map")?.status).toBe("coming-soon");
+    expect(getTool("geo-map")?.status).toBe("live");
   });
 
   it("every tool has a unique route starting with /", () => {

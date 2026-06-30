@@ -26,7 +26,7 @@ export const TOOLS: ToolDef[] = [
       "Interactive map of Vietnam commune minimum wages and population.",
     icon: "Map",
     route: "/geo-map",
-    status: "coming-soon",
+    status: "live",
   },
 ];
 
