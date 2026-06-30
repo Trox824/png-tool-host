@@ -181,6 +181,7 @@ Tests cover CSV normalization, customer/style/material matching, deduplication, 
 | `pnpm format:check` | Check code formatting |
 | `pnpm format:write` | Auto-format code |
 | `pnpm check` | Lint + TypeScript check |
+| `pnpm geo:build` | Extract wage zones + build GeoJSON artifacts |
 
 ## No Database, No Auth
 
@@ -190,6 +191,54 @@ This tool host is **read-only** and **stateless**:
 - Inputs (CSVs) are streamed from the client and not persisted.
 - Outputs (results, ZIP) are generated on-demand and sent to the client for download.
 - No credentials, secrets, or database credentials are stored in code or `.env`.
+
+## Tool #2: Geo Wage Map
+
+### What It Does
+
+The Geo Wage Map visualises Vietnam's statutory minimum-wage zones at commune level, derived from **NĐ 293/2025/NĐ-CP**. The decree's annex maps communes to wage zones (1–4); the body defines the VND/month rate for each zone. The tool overlays these rates on a choropleth map so you can instantly see which labour-cost tier applies to any commune.
+
+### Data Sources
+
+- **Decree:** NĐ 293/2025/NĐ-CP — annex (commune → zone) + body text (zone → wage rate)
+- **Boundary GeoJSON:** commune-level administrative boundaries for Vietnam
+
+### Running the App
+
+The committed `public/geo/*` files are ready to use — no build step is needed for a clean demo:
+
+```bash
+pnpm dev    # serves the map at http://localhost:3000/geo-map
+```
+
+### Regenerating Build Artifacts (optional)
+
+If you need to re-extract wage data or update boundaries, run:
+
+```bash
+pnpm geo:build
+```
+
+This runs two scripts in sequence:
+
+1. `scripts/geo-map/extract-wage-zones.ts` — parses the decree and emits `data/geo/wage_zones.json`
+2. `scripts/geo-map/build.ts` — joins wage zones to commune boundaries and writes `public/geo/communes.geojson` + `public/geo/match-report.json`
+
+The committed outputs reflect a build over 3 321 commune features (exact: 1 632, fuzzy: 37, residual: 1 652, unmatched: 0).
+
+### Performance Notes
+
+- **Geometry simplification:** turf tolerance `0.002` at build time; degenerate rings are kept unsimplified. The output `communes.geojson` is ~4.2 MB.
+- **Serving:** The GeoJSON is a single `FeatureCollection` served as a static, gzipped asset by Next.js.
+- **Rendering:** Drawn on a Leaflet canvas layer (`preferCanvas: true`) for smooth performance at 3 000+ features.
+
+### Wage Zone Assumptions
+
+- Communes not listed in the decree fall back to the **lowest-wage zone present in their province**.
+- Matching is province-scoped; commune names that repeat across provinces never match globally.
+- Names are normalised (lower-cased, diacritics removed, admin prefixes stripped) before matching.
+
+---
 
 ## License
 
